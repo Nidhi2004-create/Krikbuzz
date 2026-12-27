@@ -2,6 +2,8 @@
 
 A real-time cricket match centre I built to feel like a ground scoreboard instead of a generic dashboard — readable outdoors, with live ball-by-ball updates, an animated SVG field view, over predictions, fan chat, ball commentary, and Q&A.
 
+**Live demo:** https://krikbuzz-jxfb.onrender.com/
+
 ## How it works
 
 ```mermaid
