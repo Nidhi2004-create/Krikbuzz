@@ -43,6 +43,8 @@ flowchart LR
    ```
 
 ## Environment Variables
+Copy `.env.example` to `.env` before running locally.
+
 | Variable | Purpose | Default |
 |---|---|---|
 | `PORT` | HTTP/WS port | `4000` |
@@ -53,6 +55,38 @@ flowchart LR
 | `LLM_PROVIDER` | `gemini` or `groq` | `gemini` |
 | `LLM_API_KEY` | Optional LLM API key (falls back to templates/local rules if empty) | empty |
 | `LLM_MODEL` | Model name | `gemini-2.5-flash` |
+| `REDIS_URL` | Optional Redis URL for multi-instance pub/sub | empty |
+| `RUN_SIMULATOR` | Set `false` on replica instances | `true` |
+
+## Test Logins
+- **Fan account**: Sign up directly in the UI (**Create fan account**) or via `POST /api/auth/signup { email, password, name }`. Signup always assigns the `fan` role.
+- **Admin account**: Seeded automatically by `npm run seed` (and on server startup) from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (default example in `.env.example`: `admin@krikbuzz.live` / set your own password in Render).
+
+## Feature Status
+| Feature | Status | Notes |
+|---|---|---|
+| Auth & roles (`signup`, `login`, admin middleware, failed-only rate limit) | Done | `bcryptjs`, HS256 JWT Bearer auth |
+| Live feed, monotonic `seq`, `cycle`, 48h demo TTL | Done | Pure `deriveScorecard()`, fictional DB-backed squads |
+| WebSocket fan-out, buffer+replay+flush, dedup, gap-fetch, ping/pong | Done | Verified with 50-client load test (`0` missed, `p95 15.06 ms`) |
+| Compact match centre header, SVG badges, Teams tab, avatars | Done | Fictional `Deccan Hawks` vs `Malabar Waves` |
+| Animated top-down SVG Ground View | Done | Stored `shotAngleDeg`, `< 1.5s`, reduced-motion safe |
+| Resizable dual dividers + collapsible right strip | Done | Min `280px`, max `40%`, feed `>= 360px`, persisted |
+| Predictions & cross-cycle leaderboard | Done | Server-side over lock, over 20 boundary, idempotent 10/3/0 scoring |
+| Fan chat, sliding-window rate limit (5/10s), moderation | Done | EN/Hinglish local blocklist + LLM moderation (`422` / `429`) |
+| Background AI commentary queue | Done | Linked by `seq`, single-ball input, template fallback |
+| Ask the Match Q&A with fact-check guard | Done | 8 fixed queries, server-side math, rejects hallucinated numbers/names |
+| Redis pub/sub bus & single-simulator flag | Done | Zero-dependency RESP2 bus (`REDIS_URL`, `RUN_SIMULATOR=false`) |
+| Innings summary (3 highlights) | Done | `GET /api/matches/:id/summary` |
+| Installable PWA + offline scorecard | Done | `manifest.webmanifest` + network-first navigation `sw.js` |
+
+## AI Usage Log
+- **In-app LLM usage** (`server/src/llm/index.ts`, Gemini / Groq via env vars):
+  - **Chat moderation** (`server/src/chat.ts`): 1.5s timeout classification (`ALLOW`/`BLOCK`); local EN/Hinglish blocklist always runs first and acts as fallback.
+  - **Ball commentary** (`server/src/commentary.ts`): background queue generating one sentence strictly from that single ball's JSON fields; deterministic template fallback on timeout/error.
+  - **Ask the Match** (`server/src/ask.ts`): maps a question to 1 of 8 fixed intents (or `unknown`) and optionally rephrases server-computed facts; `isFactChecked()` rejects any output containing a number or player name not in the facts.
+- **Development assistance**: Used an AI coding assistant (Antigravity) during planning, scaffolding, unit/contract testing, and documentation review. Every endpoint, test, and load-test result was run and verified in this workspace.
+
+See also [ARCHITECTURE.md](./ARCHITECTURE.md) and [docs/walkthrough.md](./docs/walkthrough.md).
 
 ## Testing & Load Test
 ```bash
