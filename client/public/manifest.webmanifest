@@ -1,0 +1,10 @@
+{
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Real-time cricket match centre with ground scoreboard design.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EDEFEC",
+  "theme_color": "#0F4C3A",
+  "icons": []
+}
